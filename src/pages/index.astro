@@ -1,0 +1,877 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import Logo from "~/components/Logo.astro";
+
+const sections = [
+  { id: "hero",     label: "Inicio",   accent: "pop-red" },
+  { id: "clases",   label: "Horarios", accent: "pop-yellow" },
+  { id: "galeria",  label: "Galería",  accent: "pop-teal" },
+  { id: "contacto", label: "Contacto", accent: "pop-violet" },
+];
+
+// Real June 2026 schedule from Mili's Instagram
+type Clase = {
+  time: string;
+  name: string;
+  style: "ashtanga" | "vinyasa" | "restaurativa" | "kundalini" | "movilidad" | "hipopresivos" | "ninos" | "jovenes" | "guiada";
+};
+
+const schedule: Record<string, Clase[]> = {
+  Lun: [
+    { time: "10:30 — 11:15", name: "Movilidad & Fuerza", style: "movilidad" },
+    { time: "15:00 — 16:00", name: "Yoga Niños",         style: "ninos" },
+  ],
+  Mar: [
+    { time: "10:30 — 11:30", name: "Vinyasa Flow",       style: "vinyasa" },
+    { time: "15:00 — 16:00", name: "Restaurativa",       style: "restaurativa" },
+    { time: "18:00 — 20:00", name: "Ashtanga",           style: "ashtanga" },
+  ],
+  Mié: [
+    { time: "8:00 — 10:00",  name: "Ashtanga",           style: "ashtanga" },
+    { time: "17:00 — 18:00", name: "Yoga Jóvenes",       style: "jovenes" },
+    { time: "18:00 — 19:30", name: "Kundalini Flow",     style: "kundalini" },
+  ],
+  Jue: [
+    { time: "10:30 — 11:30", name: "Vinyasa Flow",       style: "vinyasa" },
+    { time: "15:00 — 16:00", name: "Restaurativa",       style: "restaurativa" },
+    { time: "18:00 — 20:00", name: "Ashtanga",           style: "ashtanga" },
+  ],
+  Vie: [
+    { time: "8:00 — 10:00",  name: "Ashtanga",           style: "ashtanga" },
+    { time: "10:30 — 11:15", name: "Movilidad & Hipopresivos", style: "hipopresivos" },
+    { time: "18:00 — 19:00", name: "Vinyasa Flow",       style: "vinyasa" },
+  ],
+  Sáb: [
+    { time: "9:00 — 10:30",  name: "Guiada Ashtanga",    style: "guiada", },
+  ],
+};
+
+const dias = Object.keys(schedule) as Array<keyof typeof schedule>;
+
+const styleColor: Record<Clase["style"], string> = {
+  ashtanga:    "var(--color-pop-red)",
+  vinyasa:     "var(--color-pop-yellow)",
+  restaurativa:"var(--color-pop-teal)",
+  kundalini:   "var(--color-pop-violet)",
+  movilidad:   "var(--color-pop-orange)",
+  hipopresivos:"var(--color-pop-magenta)",
+  ninos:       "var(--color-pop-sky)",
+  jovenes:     "var(--color-pop-indigo)",
+  guiada:      "var(--color-pop-red)",
+};
+---
+
+<BaseLayout
+  title="ánga — Yoga · Villa General Belgrano"
+  description="ánga · Estudio de yoga en Villa General Belgrano. Ashtanga, Vinyasa Flow, Restaurativa, Kundalini, Yoga Niños y Jóvenes. Por Mili Vela."
+>
+  <div class="h-wrapper" data-h-wrapper>
+    <div class="h-content" data-h-content>
+
+      {/* ============ I · HERO ============ */}
+      <section
+        id="hero"
+        data-section
+        data-accent="pop-red"
+        class="screen screen--hero"
+        aria-label="Inicio"
+      >
+        {/* El sol — rescatado del lenguaje visual de Mili en IG */}
+        <div class="hero__sun" aria-hidden="true"></div>
+        <div class="hero__sun-grain" aria-hidden="true"></div>
+
+        <Logo class="hero__logo" decorative={false} />
+
+        <button
+          type="button"
+          data-section-advance
+          class="hero__advance mono"
+          aria-label="Continuar"
+        >
+          <span>Deslizar</span>
+          <span aria-hidden="true" class="hero__advance-arrow">→</span>
+        </button>
+      </section>
+
+      {/* ============ II · HORARIOS ============ */}
+      <section
+        id="clases"
+        data-section
+        data-accent="pop-yellow"
+        class="screen screen--clases"
+        aria-label="Horarios"
+      >
+        <div class="screen__inner">
+          <div class="clases__head">
+            <p class="screen__eyebrow mono">Junio · 2026 · En casa</p>
+            <h2 class="screen__title"><em>Horarios</em></h2>
+          </div>
+
+          <div class="schedule">
+            {dias.map((d) => (
+              <div class="schedule__day">
+                <p class="schedule__day-name">{d}</p>
+                <ol class="schedule__day-list">
+                  {schedule[d].map((c) => (
+                    <li class="schedule__item">
+                      <span
+                        class="schedule__bar"
+                        style={`background:${styleColor[c.style]}`}
+                        aria-hidden="true"
+                      ></span>
+                      <span class="schedule__time mono">{c.time}</span>
+                      <span class="schedule__name">{c.name}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+
+          <p class="screen__note mono">
+            El Abeto 70 · Villa General Belgrano · <a href="#contacto" class="screen__note-link">reservar</a>
+          </p>
+        </div>
+      </section>
+
+      {/* ============ III · GALERÍA ============ */}
+      <section
+        id="galeria"
+        data-section
+        data-accent="pop-teal"
+        class="screen screen--galeria"
+        aria-label="Galería"
+      >
+        <div class="screen__inner">
+          <p class="screen__eyebrow mono">El espacio · La práctica</p>
+          <h2 class="screen__title"><em>Galería</em></h2>
+
+          <div class="gallery">
+            <div class="gallery__item gallery__item--1"><span class="gallery__ratio mono">4:5</span></div>
+            <div class="gallery__item gallery__item--2"><span class="gallery__ratio mono">1:1</span></div>
+            <div class="gallery__item gallery__item--3"><span class="gallery__ratio mono">3:4</span></div>
+            <div class="gallery__item gallery__item--4"><span class="gallery__ratio mono">4:5</span></div>
+            <div class="gallery__item gallery__item--5"><span class="gallery__ratio mono">3:4</span></div>
+          </div>
+
+          <p class="screen__note mono">Fotografía en preparación.</p>
+        </div>
+      </section>
+
+      {/* ============ IV · CONTACTO ============ */}
+      <section
+        id="contacto"
+        data-section
+        data-accent="pop-violet"
+        class="screen screen--contacto"
+        aria-label="Contacto"
+      >
+        <div class="screen__inner">
+          <p class="screen__eyebrow mono">Escribir · agendar · visitar</p>
+          <h2 class="screen__title"><em>Contacto</em></h2>
+
+          <ul class="contact-list">
+            <li class="contact-list__item">
+              <span class="mono contact-list__label">Estudio</span>
+              <span class="contact-list__value">El Abeto 70<br/>Villa General Belgrano</span>
+            </li>
+            <li class="contact-list__item">
+              <span class="mono contact-list__label">Instagram</span>
+              <a
+                href="https://www.instagram.com/__angayoga__"
+                target="_blank"
+                rel="noopener"
+                class="contact-list__value"
+              >@__angayoga__</a>
+            </li>
+            <li class="contact-list__item">
+              <span class="mono contact-list__label">WhatsApp</span>
+              <a href="#" class="contact-list__value">+54 · próximamente</a>
+            </li>
+            <li class="contact-list__item">
+              <span class="mono contact-list__label">Por</span>
+              <span class="contact-list__value">Mili Vela</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+
+    {/* ============ FIXED OVERLAY UI ============ */}
+
+    {/* Scroll progress — thin bar at very top */}
+    <div class="progress" aria-hidden="true">
+      <div class="progress__fill" data-progress-fill></div>
+    </div>
+
+    {/* Top-left: brand mark (tiny) */}
+    <div class="overlay overlay--tl">
+      <a href="#hero" class="brand-mark" data-brand-mark>ánga</a>
+    </div>
+
+    {/* Top-right: section name */}
+    <div class="overlay overlay--tr">
+      <p class="section-label mono">
+        <span class="section-label__current" data-section-current>Inicio</span>
+        <span class="section-label__sep">/</span>
+        <span class="section-label__count">{sections.length}</span>
+      </p>
+    </div>
+
+    {/* Bottom-left: section dots */}
+    <nav class="overlay overlay--bl" aria-label="Secciones">
+      <ol class="dots">
+        {sections.map((s, i) => (
+          <li>
+            <button
+              type="button"
+              data-section-dot
+              data-section-idx={i}
+              data-section-id={s.id}
+              data-active={i === 0 ? "true" : "false"}
+              aria-label={`Ir a ${s.label}`}
+              class="dot"
+            ></button>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+  </div>
+</BaseLayout>
+
+<style>
+  /* =========================================================
+     Horizontal scroll wrapper
+     ========================================================= */
+
+  .h-wrapper {
+    position: relative;
+    height: 100dvh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  .h-content {
+    display: flex;
+    height: 100%;
+    width: max-content;
+  }
+
+  .screen {
+    position: relative;
+    flex: 0 0 100vw;
+    width: 100vw;
+    height: 100dvh;
+    padding: clamp(2rem, 6vh, 4rem) clamp(2rem, 6vw, 5rem);
+    overflow: hidden;
+  }
+
+  /* Mobile: stack vertically */
+  @media (max-width: 767px) {
+    html, body {
+      height: auto !important;
+      width: 100vw !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+    }
+    .h-wrapper {
+      height: auto;
+      overflow: visible;
+    }
+    .h-content {
+      flex-direction: column;
+      width: 100vw;
+      height: auto;
+    }
+    .screen {
+      flex: 0 0 auto;
+      min-height: 100vh;
+    }
+    .overlay--tr,
+    .overlay--bl {
+      display: none;
+    }
+  }
+
+  /* =========================================================
+     Section backgrounds
+     ========================================================= */
+
+  .screen--hero     { background: var(--color-cream); }
+  .screen--clases   { background: var(--color-soft-yellow); }
+  .screen--galeria  { background: var(--color-soft-teal); }
+  .screen--contacto { background: var(--color-pop-violet); color: var(--color-cream); }
+
+  .screen--contacto .contact-list__label,
+  .screen--contacto .screen__eyebrow {
+    color: rgba(243, 240, 226, 0.55);
+  }
+
+  /* =========================================================
+     I · HERO — the real logo + the sun (Mili's IG identity)
+     ========================================================= */
+
+  .screen--hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Atmospheric glow from bottom-left — peripheral, NOT a ball */
+  .hero__sun {
+    position: absolute;
+    bottom: -50vh;
+    left: -30vw;
+    width: 140vh;
+    height: 140vh;
+    background: radial-gradient(
+      circle at center,
+      rgba(255, 85, 36, 0.45) 0%,
+      rgba(255, 95, 40, 0.30) 18%,
+      rgba(255, 110, 50, 0.15) 38%,
+      rgba(255, 130, 70, 0.05) 55%,
+      rgba(255, 150, 90, 0) 70%
+    );
+    border-radius: 50%;
+    z-index: 0;
+    pointer-events: none;
+    filter: blur(40px);
+    will-change: transform;
+    opacity: 0;
+    animation:
+      sun-appear 2000ms var(--ease-out-slow) 200ms forwards,
+      sun-drift 50s ease-in-out 2s infinite;
+  }
+
+  /* Second glow — top-right, yellow-tinted, smaller */
+  .hero__sun-grain {
+    position: absolute;
+    top: -25vh;
+    right: -15vw;
+    width: 80vh;
+    height: 80vh;
+    background: radial-gradient(
+      circle at center,
+      rgba(245, 192, 49, 0.32) 0%,
+      rgba(245, 200, 90, 0.18) 25%,
+      rgba(245, 210, 120, 0.06) 50%,
+      rgba(245, 220, 150, 0) 70%
+    );
+    border-radius: 50%;
+    z-index: 0;
+    pointer-events: none;
+    filter: blur(30px);
+    opacity: 0;
+    animation:
+      sun-appear 2000ms var(--ease-out-slow) 600ms forwards,
+      sun-drift-2 40s ease-in-out 2s infinite;
+  }
+
+  @keyframes sun-appear {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes sun-drift {
+    0%, 100% { transform: translate(0, 0)   scale(1); }
+    50%      { transform: translate(4vw, -3vh) scale(1.05); }
+  }
+
+  @keyframes sun-drift-2 {
+    0%, 100% { transform: translate(0, 0)   scale(1); }
+    50%      { transform: translate(-3vw, 4vh) scale(1.08); }
+  }
+
+  .hero__logo {
+    position: relative;
+    z-index: 2;
+    width: clamp(280px, 38vw, 540px);
+    height: auto;
+    color: var(--color-pop-red);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__sun,
+    .hero__sun-grain {
+      animation: sun-appear 800ms ease-out forwards;
+    }
+  }
+
+  .hero__advance {
+    position: absolute;
+    bottom: clamp(2rem, 6vh, 4rem);
+    right: clamp(2rem, 6vw, 5rem);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    color: var(--foreground);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    opacity: 0;
+    animation: hero-advance-in 1000ms var(--ease-out-slow) 3000ms forwards;
+    transition: gap 400ms var(--ease-out-slow);
+  }
+
+  .hero__advance:hover { gap: 1.25rem; }
+
+  .hero__advance-arrow {
+    color: var(--color-pop-red);
+    font-size: 1.25rem;
+  }
+
+  @keyframes hero-advance-in {
+    to { opacity: 1; }
+  }
+
+  /* =========================================================
+     Screen — shared scaffolding
+     ========================================================= */
+
+  .screen__inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 1480px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .screen__eyebrow {
+    color: var(--foreground-mute);
+    margin-bottom: 1.25rem;
+  }
+
+  .screen__title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 1;
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+    color: var(--foreground);
+  }
+
+  .screen__note {
+    margin-top: clamp(1.5rem, 3vh, 2.5rem);
+    color: var(--foreground-soft);
+    opacity: 0.8;
+  }
+
+  .screen__note-link {
+    color: var(--color-pop-red);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 1px;
+  }
+
+  /* =========================================================
+     II · HORARIOS — real schedule with color-coded styles
+     ========================================================= */
+
+  .clases__head {
+    display: flex;
+    align-items: baseline;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: clamp(2rem, 4vh, 3rem);
+  }
+
+  .clases__head .screen__title { font-size: clamp(3rem, 8vw, 7rem); }
+  .clases__head .screen__eyebrow { margin-bottom: 0; }
+
+  .schedule {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1px;
+    background: rgba(26, 24, 20, 0.12);
+    border-top: 1px solid rgba(26, 24, 20, 0.12);
+    border-bottom: 1px solid rgba(26, 24, 20, 0.12);
+  }
+
+  .schedule__day {
+    background: var(--color-soft-yellow);
+    padding: 1.25rem 1rem 1.5rem;
+    min-height: clamp(220px, 38vh, 320px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .schedule__day-name {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    font-variation-settings: "opsz" 144, "SOFT" 60, "WONK" 1;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    line-height: 1;
+    color: var(--foreground);
+    margin-bottom: 1.5rem;
+  }
+
+  .schedule__day-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .schedule__item {
+    position: relative;
+    padding-left: 0.875rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .schedule__bar {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    bottom: 2px;
+    width: 3px;
+  }
+
+  .schedule__time {
+    color: var(--foreground-mute);
+    font-size: 0.625rem;
+  }
+
+  .schedule__name {
+    font-size: 0.875rem;
+    line-height: 1.25;
+    color: var(--foreground);
+    font-weight: 400;
+  }
+
+  @media (max-width: 1024px) {
+    .schedule { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 767px) {
+    .schedule { grid-template-columns: repeat(2, 1fr); }
+    .clases__head { flex-direction: column; gap: 0.5rem; }
+  }
+
+  /* =========================================================
+     III · GALERÍA
+     ========================================================= */
+
+  .gallery {
+    margin-top: clamp(2rem, 4vh, 3rem);
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: clamp(120px, 16vh, 200px);
+    gap: 1rem;
+  }
+
+  .gallery__item {
+    position: relative;
+    background: rgba(26, 24, 20, 0.06);
+    border: 1px solid rgba(26, 24, 20, 0.14);
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    overflow: hidden;
+    cursor: pointer;
+    transition:
+      transform 600ms var(--ease-out-slow),
+      background 500ms ease,
+      border-color 500ms ease;
+  }
+
+  .gallery__item:hover {
+    transform: translateY(-4px) scale(1.02);
+    background: rgba(26, 24, 20, 0.12);
+    border-color: var(--color-ink);
+  }
+
+  .gallery__ratio {
+    color: var(--foreground-mute);
+    opacity: 0.5;
+    transition: opacity 400ms ease, color 400ms ease;
+  }
+
+  .gallery__item:hover .gallery__ratio {
+    opacity: 1;
+    color: var(--foreground);
+  }
+
+  .gallery__item--1 { grid-column: span 5; grid-row: span 2; }
+  .gallery__item--2 { grid-column: span 3; grid-row: span 1; }
+  .gallery__item--3 { grid-column: span 4; grid-row: span 1; }
+  .gallery__item--4 { grid-column: span 4; grid-row: span 1; }
+  .gallery__item--5 { grid-column: span 3; grid-row: span 1; }
+
+  @media (max-width: 767px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 160px; }
+    .gallery__item { grid-column: span 1 !important; grid-row: span 1 !important; }
+    .gallery__item--1 { grid-column: span 2 !important; }
+  }
+
+  /* =========================================================
+     IV · CONTACTO
+     ========================================================= */
+
+  .contact-list {
+    margin-top: clamp(2rem, 4vh, 3rem);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.5rem, 1.5vh, 1rem);
+  }
+
+  .contact-list__item {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(243, 240, 226, 0.2);
+  }
+
+  .contact-list__label { opacity: 0.6; }
+
+  .contact-list__value {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 1;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    line-height: 1.1;
+    color: inherit;
+    text-decoration: none;
+    position: relative;
+    display: inline-block;
+    transition: color 300ms ease, transform 400ms var(--ease-out-slow);
+  }
+
+  a.contact-list__value::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--color-pop-yellow);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 600ms var(--ease-out-slow);
+  }
+
+  a.contact-list__value:hover {
+    color: var(--color-pop-yellow);
+    transform: translateX(8px);
+  }
+
+  a.contact-list__value:hover::after { transform: scaleX(1); }
+
+  /* =========================================================
+     Scroll progress
+     ========================================================= */
+
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(26, 24, 20, 0.08);
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .progress__fill {
+    height: 100%;
+    width: 0%;
+    background: var(--current-accent, var(--color-pop-red));
+    transition: background 700ms var(--ease-out-slow);
+  }
+
+  body:has([data-section][data-accent="pop-violet"].is-active) .progress {
+    background: rgba(243, 240, 226, 0.18);
+  }
+
+  /* =========================================================
+     OVERLAY UI
+     ========================================================= */
+
+  .overlay {
+    position: fixed;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .overlay > * { pointer-events: auto; }
+
+  .overlay--tl { top: 1.25rem; left: 1.5rem; }
+  .overlay--tr { top: 1.5rem;  right: 1.5rem; }
+  .overlay--bl { bottom: 1.5rem; left: 1.5rem; }
+
+  .brand-mark {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--current-accent, var(--color-pop-red));
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    padding: 0;
+    transition: color 700ms var(--ease-out-slow);
+    text-decoration: none;
+  }
+
+  body:has([data-section][data-accent="pop-violet"].is-active) .overlay {
+    color: var(--color-cream);
+  }
+  body:has([data-section][data-accent="pop-violet"].is-active) .brand-mark {
+    color: var(--color-cream);
+  }
+  body:has([data-section][data-accent="pop-violet"].is-active) .dot {
+    border-color: var(--color-cream);
+  }
+  body:has([data-section][data-accent="pop-violet"].is-active) .dot[data-active="true"] {
+    background: var(--color-cream);
+    border-color: var(--color-cream);
+  }
+
+  .section-label {
+    color: var(--foreground-mute);
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    transition: color 700ms var(--ease-out-slow);
+  }
+
+  .section-label__sep { opacity: 0.4; }
+
+  .section-label__current {
+    color: var(--current-accent, var(--foreground));
+    font-weight: 500;
+    transition: color 700ms var(--ease-out-slow);
+  }
+
+  .dots { display: flex; gap: 0.75rem; }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--foreground);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 350ms var(--ease-out-slow);
+    opacity: 0.5;
+  }
+  .dot:hover { opacity: 0.8; }
+  .dot[data-active="true"] {
+    background: var(--current-accent, var(--color-pop-red));
+    border-color: var(--current-accent, var(--color-pop-red));
+    transform: scale(1.4);
+    opacity: 1;
+  }
+
+  /* =========================================================
+     Section reveal — fires when section becomes active
+     ========================================================= */
+
+  .screen:not(.screen--hero) .screen__eyebrow,
+  .screen:not(.screen--hero) .screen__title,
+  .screen:not(.screen--hero) .schedule,
+  .screen:not(.screen--hero) .gallery,
+  .screen:not(.screen--hero) .contact-list,
+  .screen:not(.screen--hero) .screen__note {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 900ms var(--ease-out-slow), transform 900ms var(--ease-out-slow);
+  }
+
+  .screen.is-active .screen__eyebrow { transition-delay: 200ms; opacity: 1; transform: translateY(0); }
+  .screen.is-active .screen__title   { transition-delay: 350ms; opacity: 1; transform: translateY(0); }
+  .screen.is-active .schedule,
+  .screen.is-active .gallery,
+  .screen.is-active .contact-list    { transition-delay: 550ms; opacity: 1; transform: translateY(0); }
+  .screen.is-active .screen__note    { transition-delay: 750ms; opacity: 1; transform: translateY(0); }
+
+  .schedule__day,
+  .gallery__item,
+  .contact-list__item {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 700ms var(--ease-out-slow), transform 700ms var(--ease-out-slow);
+  }
+
+  .screen.is-active .schedule__day,
+  .screen.is-active .gallery__item,
+  .screen.is-active .contact-list__item {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .screen.is-active .schedule__day:nth-child(1) { transition-delay: 600ms; }
+  .screen.is-active .schedule__day:nth-child(2) { transition-delay: 680ms; }
+  .screen.is-active .schedule__day:nth-child(3) { transition-delay: 760ms; }
+  .screen.is-active .schedule__day:nth-child(4) { transition-delay: 840ms; }
+  .screen.is-active .schedule__day:nth-child(5) { transition-delay: 920ms; }
+  .screen.is-active .schedule__day:nth-child(6) { transition-delay: 1000ms; }
+
+  .screen.is-active .gallery__item:nth-child(1) { transition-delay: 600ms; }
+  .screen.is-active .gallery__item:nth-child(2) { transition-delay: 700ms; }
+  .screen.is-active .gallery__item:nth-child(3) { transition-delay: 800ms; }
+  .screen.is-active .gallery__item:nth-child(4) { transition-delay: 900ms; }
+  .screen.is-active .gallery__item:nth-child(5) { transition-delay: 1000ms; }
+
+  .screen.is-active .contact-list__item:nth-child(1) { transition-delay: 600ms; }
+  .screen.is-active .contact-list__item:nth-child(2) { transition-delay: 700ms; }
+  .screen.is-active .contact-list__item:nth-child(3) { transition-delay: 800ms; }
+  .screen.is-active .contact-list__item:nth-child(4) { transition-delay: 900ms; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen:not(.screen--hero) .screen__eyebrow,
+    .screen:not(.screen--hero) .screen__title,
+    .screen:not(.screen--hero) .schedule,
+    .screen:not(.screen--hero) .gallery,
+    .screen:not(.screen--hero) .contact-list,
+    .screen:not(.screen--hero) .screen__note,
+    .schedule__day,
+    .gallery__item,
+    .contact-list__item {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  // Update section label on scroll
+  function init() {
+    const labelEl = document.querySelector<HTMLElement>("[data-section-current]");
+    const labels = ["Inicio", "Horarios", "Galería", "Contacto"];
+
+    if (!labelEl) return;
+
+    const sync = (idx: number) => {
+      labelEl.textContent = labels[idx] ?? "Inicio";
+    };
+
+    if (window.__angaLenis) {
+      window.__angaLenis.on("scroll", ({ scroll }: { scroll: number }) => {
+        const idx = Math.round(scroll / window.innerWidth);
+        sync(idx);
+      });
+    }
+  }
+
+  const wait = setInterval(() => {
+    if (window.__angaLenis || document.readyState === "complete") {
+      init();
+      clearInterval(wait);
+    }
+  }, 200);
+</script>

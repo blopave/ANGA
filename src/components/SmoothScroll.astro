@@ -1,0 +1,235 @@
+---
+/**
+ * Lenis — horizontal smooth scroll with snap.
+ * Wheel (vertical) translates to horizontal motion.
+ * Snaps to nearest section 180ms after scroll settles.
+ * Disabled on touch + reduced-motion (mobile uses native vertical scroll).
+ */
+---
+
+<script>
+  import Lenis from "lenis";
+
+  declare global {
+    interface Window {
+      __angaLenis?: Lenis;
+      __angaSectionIdx?: number;
+    }
+  }
+
+  function shouldSkip(): boolean {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+    if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return true;
+    if (window.innerWidth < 768) return true;
+    return false;
+  }
+
+  function init() {
+    if (window.__angaLenis) return;
+    if (shouldSkip()) return;
+
+    const wrapper = document.querySelector<HTMLElement>("[data-h-wrapper]");
+    const content = document.querySelector<HTMLElement>("[data-h-content]");
+    if (!wrapper || !content) return;
+
+    const lenis = new Lenis({
+      wrapper,
+      content,
+      orientation: "horizontal",
+      gestureOrientation: "vertical", // wheel vertical → scroll horizontal
+      smoothWheel: true,
+      duration: 1.4,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      wheelMultiplier: 1.1,
+    });
+
+    window.__angaLenis = lenis;
+    window.__angaSectionIdx = 0;
+
+    const raf = (time: number) => {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-section]")
+    );
+    const dots = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-section-dot]")
+    );
+    const labels = sections.map((s) => s.getAttribute("aria-label") ?? "");
+    const labelEl = document.querySelector<HTMLElement>("[data-section-current]");
+
+    const updateActive = (idx: number) => {
+      if (idx === window.__angaSectionIdx) return;
+      window.__angaSectionIdx = idx;
+
+      // Dots
+      dots.forEach((dot, i) => {
+        const dotIdx = parseInt(dot.dataset.sectionIdx ?? "0", 10);
+        dot.dataset.active = dotIdx === idx ? "true" : "false";
+      });
+
+      // Section active class — triggers content reveal CSS
+      sections.forEach((s, i) => s.classList.toggle("is-active", i === idx));
+
+      // Section label
+      if (labelEl) labelEl.textContent = labels[idx] ?? "";
+
+      // Current accent CSS variable — brand mark + UI accent
+      const accent = sections[idx]?.dataset.accent;
+      if (accent) {
+        document.documentElement.style.setProperty(
+          "--current-accent",
+          `var(--color-${accent})`
+        );
+      }
+    };
+
+    // Snap behavior — settle to nearest section 180ms after scroll stops
+    let snapTimeout: ReturnType<typeof setTimeout> | null = null;
+    let lastScroll = 0;
+    let isProgrammatic = false;
+
+    const onScroll = ({ scroll }: { scroll: number }) => {
+      const w = window.innerWidth;
+      const idx = Math.round(scroll / w);
+      updateActive(idx);
+
+      if (isProgrammatic) return;
+
+      if (snapTimeout) clearTimeout(snapTimeout);
+      lastScroll = scroll;
+
+      snapTimeout = setTimeout(() => {
+        const target = Math.round(lenis.scroll / w) * w;
+        if (Math.abs(lenis.scroll - target) > 3) {
+          isProgrammatic = true;
+          lenis.scrollTo(target, {
+            duration: 1.0,
+            easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            onComplete: () => {
+              isProgrammatic = false;
+            },
+          });
+        }
+      }, 180);
+    };
+
+    lenis.on("scroll", onScroll);
+
+    // Progress bar
+    const progressFill = document.querySelector<HTMLElement>("[data-progress-fill]");
+    if (progressFill) {
+      lenis.on("scroll", ({ scroll, limit }: { scroll: number; limit: number }) => {
+        const pct = limit > 0 ? (scroll / limit) * 100 : 0;
+        progressFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      });
+    }
+
+    // Background color morph between sections (LERP)
+    const sectionBgColors: Array<[number, number, number]> = sections.map((s) => {
+      const accent = s.dataset.accent;
+      // Map each section's bg to RGB
+      const map: Record<string, [number, number, number]> = {
+        "pop-red":    [243, 240, 226],  // cream (hero)
+        "pop-yellow": [251, 233, 163],  // soft-yellow (clases)
+        "pop-teal":   [193, 224, 220],  // soft-teal (galeria)
+        "pop-violet": [110, 75, 160],   // pop-violet (contacto)
+      };
+      return map[accent ?? ""] ?? [243, 240, 226];
+    });
+
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    const lerpRgb = (
+      c1: [number, number, number],
+      c2: [number, number, number],
+      t: number
+    ): [number, number, number] => [
+      lerp(c1[0], c2[0], t),
+      lerp(c1[1], c2[1], t),
+      lerp(c1[2], c2[2], t),
+    ];
+
+    lenis.on("scroll", ({ scroll }: { scroll: number }) => {
+      const w = window.innerWidth;
+      const progress = scroll / w; // e.g., 0.0 → 3.0 for 4 sections
+      const idx = Math.min(Math.floor(progress), sectionBgColors.length - 1);
+      const t = progress - idx;
+      const c1 = sectionBgColors[idx];
+      const c2 = sectionBgColors[idx + 1] ?? c1;
+      const [r, g, b] = lerpRgb(c1, c2, Math.max(0, Math.min(1, t)));
+      document.body.style.background = `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+    });
+
+    // Mark each section as transparent so body bg shows through
+    sections.forEach((s) => {
+      s.style.background = "transparent";
+    });
+
+    const scrollTo = (idx: number) => {
+      const clamped = Math.max(0, Math.min(sections.length - 1, idx));
+      const target = sections[clamped];
+      if (target) {
+        isProgrammatic = true;
+        lenis.scrollTo(target, {
+          duration: 1.2,
+          onComplete: () => {
+            isProgrammatic = false;
+          },
+        });
+      }
+    };
+
+    // Keyboard
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") {
+        e.preventDefault();
+        scrollTo((window.__angaSectionIdx ?? 0) + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        scrollTo((window.__angaSectionIdx ?? 0) - 1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        scrollTo(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        scrollTo(sections.length - 1);
+      }
+    });
+
+    // Dot clicks
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const idx = parseInt(dot.dataset.sectionIdx ?? "0", 10);
+        scrollTo(idx);
+      });
+    });
+
+    // Brand mark click → hero
+    document.querySelectorAll<HTMLElement>("[data-brand-mark]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        scrollTo(0);
+      });
+    });
+
+    // Section advance arrow
+    document.querySelectorAll<HTMLElement>("[data-section-advance]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        scrollTo((window.__angaSectionIdx ?? 0) + 1);
+      });
+    });
+
+    // Initial active state — fire once on load
+    setTimeout(() => updateActive(0), 50);
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => init());
+  } else {
+    init();
+  }
+</script>

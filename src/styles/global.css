@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/* =========================================================
+   ANGA · MMXXVI
+   Horizontal scroll, cream + pop multi-color (DBM inspired)
+   Mili Yoga Studio
+   ========================================================= */
+
+@theme {
+  /* ===== Surfaces ===== */
+  --color-cream: #f3f0e2;        /* main warm cream */
+  --color-cream-soft: #ecead8;
+  --color-cream-deep: #ddd8c2;
+
+  /* ===== Foreground ===== */
+  --color-ink: #1a1814;          /* warm near-black */
+  --color-ink-soft: #4a463e;
+  --color-ink-mute: #8a8475;
+
+  /* ===== Pop colors — saturated, DBM-explosive ===== */
+  --color-pop-red:      #e33529;
+  --color-pop-orange:   #f0883a;
+  --color-pop-yellow:   #f5c031;
+  --color-pop-teal:     #4ea69a;
+  --color-pop-sky:      #4a8fbc;
+  --color-pop-violet:   #6e4ba0;
+  --color-pop-magenta:  #a8408a;
+  --color-pop-indigo:   #1f2545;
+
+  /* Soft pastel variants — for backgrounds */
+  --color-soft-pink:    #f8d5cf;
+  --color-soft-orange:  #fbddbd;
+  --color-soft-yellow:  #fbe9a3;
+  --color-soft-teal:    #c1e0dc;
+  --color-soft-sky:     #bfd3e8;
+  --color-soft-violet:  #d8c9e5;
+  --color-soft-magenta: #ddbed8;
+
+  /* ===== Typography ===== */
+  --font-display: "Fraunces", "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* ===== Type scale ===== */
+  --text-micro: 0.6875rem;
+  --text-tiny: 0.75rem;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-h5: 1.5rem;
+  --text-h4: 2rem;
+  --text-h3: 2.75rem;
+  --text-h2: 4rem;
+  --text-h1: 6rem;
+  --text-display: clamp(6rem, 24vw, 22rem);
+
+  /* ===== Motion ===== */
+  --ease-out-slow: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-slow: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ===== Spacing ===== */
+  --spacing-hair: 1px;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2.5rem;
+  --spacing-2xl: 4rem;
+  --spacing-3xl: 6rem;
+}
+
+/* =========================================================
+   Semantic tokens
+   ========================================================= */
+
+:root {
+  color-scheme: light;
+
+  --surface: var(--color-cream);
+  --surface-soft: var(--color-cream-soft);
+  --foreground: var(--color-ink);
+  --foreground-soft: var(--color-ink-soft);
+  --foreground-mute: var(--color-ink-mute);
+  --accent: var(--color-pop-red);
+
+  --hairline: rgba(26, 24, 20, 0.14);
+  --hairline-strong: rgba(26, 24, 20, 0.28);
+}
+
+/* =========================================================
+   Base
+   ========================================================= */
+
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    font-family: var(--font-body);
+    color: var(--foreground);
+    background: var(--surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Horizontal scroll lives in the page wrapper — keep html unscrolled */
+    overflow: hidden;
+    height: 100%;
+    width: 100%;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: 1.55;
+    letter-spacing: -0.005em;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0;
+  }
+
+  p { margin: 0; }
+  ol, ul { margin: 0; padding: 0; list-style: none; }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* =========================================================
+   Hairlines
+   ========================================================= */
+
+.hairline-t { border-top: 1px solid var(--hairline); }
+.hairline-b { border-bottom: 1px solid var(--hairline); }
+.hairline-l { border-left: 1px solid var(--hairline); }
+.hairline-r { border-right: 1px solid var(--hairline); }
+
+/* =========================================================
+   Mono utility — for eyebrow text
+   ========================================================= */
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}

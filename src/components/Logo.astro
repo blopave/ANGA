@@ -1,0 +1,194 @@
+---
+/**
+ * ANGA logo — altar + flame + "ángá" wordmark.
+ * Inspired by the real Instagram brand mark. Hand-drawn quality.
+ * Strokes animate (draw themselves) on load via pathLength normalization.
+ */
+interface Props {
+  size?: string;
+  class?: string;
+  decorative?: boolean;
+  animate?: boolean;
+}
+
+const {
+  size = "100%",
+  class: className = "",
+  decorative = true,
+  animate = true,
+} = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 220 320"
+  width={size}
+  height={size}
+  preserveAspectRatio="xMidYMid meet"
+  class:list={["logo", animate && "logo--animate", className]}
+  aria-hidden={decorative ? "true" : undefined}
+  role={decorative ? undefined : "img"}
+>
+  {!decorative && <title>ANGA — Estudio de yoga</title>}
+
+  <g
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    vector-effect="non-scaling-stroke"
+  >
+    {/* Altar — Indian temple silhouette, single arch to peak */}
+    <path
+      class="logo__altar"
+      pathLength="1"
+      d="M 38 268 L 38 118 C 38 70, 67 28, 110 22 C 153 28, 182 70, 182 118 L 182 268"
+    />
+
+    {/* Flame — main central tongue with curl at top */}
+    <path
+      class="logo__flame logo__flame--main"
+      pathLength="1"
+      d="M 110 226 C 92 208, 92 184, 105 168 C 108 158, 105 152, 108 142 C 116 156, 124 174, 122 192 C 130 200, 128 218, 110 226 Z"
+    />
+
+    {/* Flame inner curl */}
+    <path
+      class="logo__flame logo__flame--inner"
+      pathLength="1"
+      d="M 110 215 C 100 206, 100 192, 108 182 C 114 192, 114 206, 110 215 Z"
+    />
+
+    {/* Side tongue right */}
+    <path
+      class="logo__flame logo__flame--right"
+      pathLength="1"
+      d="M 124 198 C 134 188, 138 174, 132 162"
+    />
+
+    {/* Side tongue left */}
+    <path
+      class="logo__flame logo__flame--left"
+      pathLength="1"
+      d="M 96 202 C 88 192, 86 178, 92 166"
+    />
+
+    {/* Small base flicker */}
+    <path
+      class="logo__flame logo__flame--base"
+      pathLength="1"
+      d="M 100 232 C 105 228, 115 228, 120 232"
+    />
+  </g>
+
+  {/* "ángá" hand-lettered wordmark — Fraunces italic with accents */}
+  <text
+    class="logo__word"
+    x="110"
+    y="305"
+    text-anchor="middle"
+    fill="currentColor"
+    font-family="Fraunces, Georgia, serif"
+    font-style="italic"
+    font-weight="500"
+    font-size="38"
+    style="font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;"
+  >ángá</text>
+</svg>
+
+<style>
+  .logo {
+    display: block;
+    color: var(--color-pop-red);
+  }
+
+  /* Stroke draw on load */
+  .logo--animate path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: logo-draw 2200ms var(--ease-out-slow) forwards;
+  }
+
+  .logo--animate .logo__altar      { animation-delay: 300ms; }
+  .logo--animate .logo__flame--main { animation-delay: 1100ms; }
+  .logo--animate .logo__flame--inner { animation-delay: 1450ms; }
+  .logo--animate .logo__flame--right { animation-delay: 1700ms; }
+  .logo--animate .logo__flame--left  { animation-delay: 1900ms; }
+  .logo--animate .logo__flame--base  { animation-delay: 2100ms; }
+
+  .logo__word {
+    opacity: 0;
+    animation: logo-word-in 800ms var(--ease-out-slow) 2400ms forwards;
+  }
+
+  @keyframes logo-draw {
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes logo-word-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Flame flicker — starts after each flame finishes drawing */
+  .logo--animate .logo__flame--main {
+    animation:
+      logo-draw 2200ms var(--ease-out-slow) 1100ms forwards,
+      flame-flicker-main 3.4s ease-in-out 3500ms infinite alternate;
+    transform-origin: 110px 226px;
+  }
+
+  .logo--animate .logo__flame--inner {
+    animation:
+      logo-draw 2200ms var(--ease-out-slow) 1450ms forwards,
+      flame-flicker-inner 2.6s ease-in-out 3800ms infinite alternate;
+    transform-origin: 110px 215px;
+  }
+
+  .logo--animate .logo__flame--right {
+    animation:
+      logo-draw 2200ms var(--ease-out-slow) 1700ms forwards,
+      flame-flicker-right 4.2s ease-in-out 4000ms infinite alternate;
+    transform-origin: 124px 198px;
+  }
+
+  .logo--animate .logo__flame--left {
+    animation:
+      logo-draw 2200ms var(--ease-out-slow) 1900ms forwards,
+      flame-flicker-left 3.8s ease-in-out 4200ms infinite alternate;
+    transform-origin: 96px 202px;
+  }
+
+  .logo--animate .logo__flame--base {
+    animation:
+      logo-draw 2200ms var(--ease-out-slow) 2100ms forwards;
+  }
+
+  @keyframes flame-flicker-main {
+    0%   { transform: scaleY(1)    scaleX(1)    translateY(0); opacity: 1; }
+    100% { transform: scaleY(1.04) scaleX(0.97) translateY(-1px); opacity: 0.92; }
+  }
+  @keyframes flame-flicker-inner {
+    0%   { transform: scaleY(1)    translateY(0); opacity: 1; }
+    100% { transform: scaleY(0.94) translateY(1px); opacity: 0.85; }
+  }
+  @keyframes flame-flicker-right {
+    0%   { transform: translateX(0)    rotate(0deg); opacity: 1; }
+    100% { transform: translateX(0.5px) rotate(2deg); opacity: 0.7; }
+  }
+  @keyframes flame-flicker-left {
+    0%   { transform: translateX(0)     rotate(0deg); opacity: 1; }
+    100% { transform: translateX(-0.5px) rotate(-2deg); opacity: 0.7; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo--animate path,
+    .logo__word {
+      animation: none !important;
+      stroke-dashoffset: 0;
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
